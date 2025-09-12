@@ -1,0 +1,29 @@
+version: "3.9"
+services:
+  postgres:
+    image: postgres:15
+    container_name: rybin_postgres
+    restart: always
+    environment:
+      POSTGRES_USER: rybin
+      POSTGRES_PASSWORD: barber
+      POSTGRES_DB: rybin_barbershop
+    ports:
+      - "5432:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+      - ./init:/docker-entrypoint-initdb.d
+
+  backend:
+    build: ./rybin-backend
+    container_name: rybin_backend
+    env_file:
+      - ./rybin-backend/.env
+    ports:
+      - "8000:8000"
+    depends_on:
+      - postgres
+    restart: always
+
+volumes:
+  db_data:
