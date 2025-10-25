@@ -1,37 +1,9 @@
 services:
-  postgres:
-    image: postgres:15
-    container_name: rybin_postgres
-    restart: always
-    environment:
-      POSTGRES_USER: ${DB_USER}
-      POSTGRES_PASSWORD: ${DB_PASSWORD}
-      POSTGRES_DB: ${DB_NAME}
-    ports:
-      - "${DB_PORT}:5432"
-    volumes:
-      - db_data:/var/lib/postgresql/data
-      - ./init:/docker-entrypoint-initdb.d
-
-  backend:
-    build: ./rybin-backend
-    container_name: rybin_backend
-    env_file:
-      - ./rybin-backend/.env
-    ports:
-      - "8000:8000"
-    depends_on:
-      - postgres
-    restart: always
-
   frontend:
     build: ./rybin-frontend
     container_name: rybin_frontend
     ports:
       - "4200:80"
-    depends_on:
-      - backend
     restart: always
-
-volumes:
-  db_data:
+    volumes:
+      - ./rybin-frontend:/app      # Монтируем код внутрь контейнера
